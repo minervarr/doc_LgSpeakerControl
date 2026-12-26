@@ -26,7 +26,7 @@ Checks actually run:
 - `clang-format --dry-run --Werror` clean.
 - Fresh `ccxxVersion` build; `ctest` 1/1 passed.
 - Read-only `bluetoothctl` discovery: PL7 found and recommended; GUI
-  preselected `54:15:89:22:C5:D9`.
+  preselected `AA:BB:CC:DD:EE:01`.
 - Short GUI launch/map with no traceback.
 
 Not run:

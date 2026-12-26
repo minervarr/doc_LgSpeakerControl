@@ -47,7 +47,7 @@
 - `python3 -m compileall -q gtkVersion/xboom_gtk gtkVersion/tests`: clean.
 - Fresh `ccxxVersion` CMake/Ninja build and `ctest`: 1/1 passed.
 - Live read-only `bluetoothctl show/devices/info` discovery found
-  `LG-PL7(D9)` at `54:15:89:22:C5:D9`, tagged connected/paired/trusted/SPP and
+  `LG-PL7(01)` at `AA:BB:CC:DD:EE:01`, tagged connected/paired/trusted/SPP and
   recommended tier 0. The GUI preselected it and auto-filled the address.
 - `gtkVersion/xboom-gtk` launched and mapped; no traceback.
 - Hardware: no RFCOMM/SPP connection, no device write, no pairing, no active
