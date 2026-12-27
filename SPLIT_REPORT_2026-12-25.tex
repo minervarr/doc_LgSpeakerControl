@@ -1,0 +1,47 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage[margin=1.8cm]{geometry}\usepackage{fvextra}
+\title{LgSpeakerControl: report of the split into src\_, doc\_ and test\_}\date{2026-12-25}
+\begin{document}\maketitle
+Historical record, in Spanish, as written that day: what was compared before and after, what passed, what was
+\textbf{not} tested and what was left to decide. Names and paths are those of that date and may have changed since.
+Lines about credentials and personal data were left out.
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]
+PRUEBA ReapjLgSpeaker (prefijo RLS) - original: https://github.com/minervarr/reapj_lgSpeaker.git @ 10b38132aa06b4b240d6b5adae47117fca6070f1
+(submodulo framework/xboom de src_MatrixPlayer; URL tomada de su .gitmodules). Copia de solo lectura: _scratch/orig_ReapjLgSpeaker (git clone + checkout de ese SHA).
+==============================================================
+src_ReapjLgSpeaker  (62 ficheros: ccxxVersion = biblioteca C++17 [CMakeLists, cmake/, include/xboom (7), src (6), platform/linux (2), .clang-format, .gitignore]; gtkVersion = frontend GTK4 [CMakeLists, CMakePresets.json, native/ (3), xboom_gtk/ (paquete python, 24), xboom-gtk, .clang-format]; prototype = cliente Python [xboom*.py y xboom, 11]; .gitignore)
+doc_ReapjLgSpeaker  (102 ficheros: AGENTS.md raiz con cabecera de mapeo + CLAUDE.md -> AGENTS.md (NUEVO), .gitignore (NUEVO), .opencode/ (3), ccxxVersion/{AGENTS,README,docs/ (4 .md + xboom-core .tex/.aux/.log/.pdf/.toc)}, gtkVersion/{AGENTS,README}, prototype/{AGENTS,PLAN,PROTOCOL,REPORT,UI}.md, prototype/evidence/ (77 ficheros))
+test_ReapjLgSpeaker (29 ficheros: CMakeLists.txt, .gitignore (NUEVOS), ccxxVersion/tests (8) + examples/linux_connect.cpp, gtkVersion/tests (8), prototype/tests (7), prototype/evidence/*.btsnoop (2: datos de prueba que leen los tests))
+Original: 189 ficheros rastreados = 62 src + 100 doc + 27 test; el reparto suma 193 = 189 + 4 nuevos (CLAUDE.md, doc .gitignore, test CMakeLists, test .gitignore). Nada sin clasificar. Sin submodulos ni motores propios (no hubo que usar reinit_con_submodulos.py: git init + git_wrapper commit).
+
+2. DECISIONES
+- LICENSE: el original NO tiene LICENSE; no se invento.
+- MODIFICADO en src_: ccxxVersion/CMakeLists.txt sin las opciones XBOOM_BUILD_TESTS / XBOOM_BUILD_EXAMPLES y sin los bloques de los targets xboom_linux_example y xboom_tests (-33 lineas); test_ los define con los MISMOS nombres. (gtkVersion/CMakeLists.txt sigue haciendo set(XBOOM_BUILD_TESTS OFF CACHE ...): inofensivo.) Resto de src_ byte a byte igual.
+- Evidencia: prototype/evidence/ (registros REA json/smali/java/log, capturas) = documentacion -> doc_, EXCEPTO las 2 capturas btsnoop que leen test_xboom_capture.py (ruta relativa al directorio de trabajo) -> test_/prototype/evidence/. La carpeta evidence queda partida entre repos: a confirmar.
+- Salidas LaTeX rastreadas (xboom-core.aux/.log/.pdf/.toc) se conservaron en doc_ (estaban en el original).
+- Tests Python: no se modificaron; test_ fija PYTHONPATH a src_ (prototype/ o gtkVersion/) y WORKING_DIRECTORY al directorio propio. test_ffi usa XB_FFI_LIB = $<TARGET_FILE:xboom_ffi>, XB_PROFILE=debug|release segun CMAKE_BUILD_TYPE.
+- test_ CMakeLists raiz: add_subdirectory(src_/gtkVersion) (que a su vez trae ccxxVersion: xboom_core, xboom_platform_linux, xboom_ffi) + targets xboom_tests / xboom_linux_example + tests ctest. RLS_SRC_DIR (defecto ../src_ReapjLgSpeaker; falta -> FATAL_ERROR claro, probado con /nonexistent), RLS_DOC_DIR (informativa). Defecto Debug.
+- Rutas ~: ninguna en src_ ni test_. En doc_ solo como texto historico: 73 ficheros (prototype/evidence/*.json/.smali: 70; ccxxVersion/docs/xboom-core.log; AGENTS.md y prototype/AGENTS.md).
+- Dependencias externas: lg.xapk y prototype/work/ NO estan rastreados (se ignoran); la doc remite a ../rea y .tools/, que no existen en el reparto.
+
+3. TABLA DE PRUEBAS (Debug; 3 corridas)
+LINEA BASE (original, builds fuera de arbol en _scratch/b_RLS_orig):
+ - prototype: python3 -m unittest discover -s tests -> Ran 180, OK
+ - ccxxVersion: cmake Debug Ninja + ctest -> xboom_tests Passed (1/1)
+ - gtkVersion Debug: 84 tests OK (3 corridas), gtkVersion Release: 84 tests OK (3 corridas) (con XB_FFI_LIB)
+REPARTO (test_ReapjLgSpeaker, ctest, Debug): xboom_tests Passed; py_prototype_unittest Passed (Ran 180 OK); py_gtk_unittest Passed (Ran 84 OK). 3 corridas, 3/3 cada vez. Release (build aparte): los mismos 3 Passed (180 y 84 OK). Sin diferencias. Sin intermitentes.
+Nota: py_prototype_unittest y py_gtk_unittest son tests ctest NUEVOS (envoltorios); el original corria los unittest a mano. No se ejecuto el release/debug del gtk dentro del MISMO build (un solo perfil por build; se probo cada uno por separado).
+Manual LaTeX ccxxVersion/docs/xboom-core.tex (latexmk -lualatex, copia privada): original rc 0, 13 paginas; doc_ rc 0, 13 paginas. Sin diferencias.
+
+4. QUE HABRIA QUE CAMBIAR EN ORIGINAL Y CONSUMIDORES
+- src_MatrixPlayer: gitlink framework/xboom (URL https://github.com/minervarr/reapj_lgSpeaker.git @ 10b3813...) debe re-apuntar a https://github.com/minervarr/src_ReapjLgSpeaker.git con el SHA final de abajo (NO tocado aqui). Ojo: el consumidor ya no tendra tests ni docs en ese camino.
+- SHAs finales: src_ReapjLgSpeaker 2ae318643427b280f1fae9c36f38dd56682baa0d ; doc_ReapjLgSpeaker eb0aabdcb7db014dce16ef805255573efbece004 ; test_ReapjLgSpeaker 8fc3dcc56830da4c00fd7d94c863278859a8066d
+- Los comandos de AGENTS.md (cd prototype; python -m unittest...) ya no valen tal cual: ver cabecera de mapeo en doc_/AGENTS.md.
+
+5. NO COMPROBADO
+- Hardware real (no hay altavoz); las pruebas de UI GTK corren sin conexion SPP. No se lanzo la GUI.
+- Build GTK de src_ standalone (cmake -S src_/gtkVersion) y de ccxxVersion standalone: solo se compilo a traves de test_; el cambio de CMake de src_ se verifico indirectamente.
+- Scratch: _scratch/{orig_ReapjLgSpeaker,b_RLS_orig,b_RLS_split,b_RLS_split_rel,b_RLS_neg*,tex_RLS_orig,tex_RLS_new}.
+
+\end{Verbatim}
+\end{document}
