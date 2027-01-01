@@ -1,0 +1,31 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{LgSpeakerControl --- milestones}\author{Minervarr}\date{2027-01-01}
+\begin{document}\maketitle
+\section*{Preserved milestones}
+\begin{description}[nosep]
+\item[2026-10-24 --- Python prototype frozen] stdlib-only client for the LG XBOOM
+  SPP protocol, 99-row protocol atlas, 180 unittest tests and two btsnoop captures;
+  kept as the protocol authority in
+  \code{test\_LgSpeakerControl/examples/prototype-python}.
+\item[2026-10-31 --- Decompilation closed] static analysis of
+  \code{com.lge.media.lgxboom} 1.12.41 closed; UI resources decoded (437 base
+  layouts) and the protocol observation set frozen.
+\item[2026-10-31 --- C++17 core and GTK front end] reusable \code{xboom} core
+  (frame codec, atlas, classifier, session, runner) with a Linux BlueZ RFCOMM
+  layer, and a GTK4 front end over the C ABI with 84 offline tests.
+\item[2026-10-31 --- Hardware verification] on LG-PL7: volume write/readback,
+  EQ preset selection, settings \code{0x06}/\code{0x2D}, LED theme, Jellybean
+  colour/beat and the party beat/flicker frame echo; remaining unknowns stayed
+  documented in the protocol notes.
+\item[2026-12-25 --- Split and refactor] gathered as
+  \code{doc\_/src\_/test\_LgSpeakerControl}; RFCOMM moved out of the essential
+  core; payload builders and device ranking moved from Python to C++; 4 ctest
+  suites green (core, RFCOMM, 180 prototype tests, 84 GTK tests).
+\end{description}
+\section*{Archive note}
+The pre-split research tree (Python prototype evidence, package archives and
+the old repository history) was erased on 2027-01-01. Only this milestone
+summary and the canonical project repositories remain.
+\end{document}
